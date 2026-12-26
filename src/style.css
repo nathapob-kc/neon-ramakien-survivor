@@ -25,6 +25,40 @@ body {
   display: none !important;
 }
 
+/* Global Audio Controls */
+.audio-controls {
+  position: fixed;
+  top: 22px;
+  left: 14px;
+  z-index: 40;
+  display: flex;
+  gap: 8px;
+}
+
+.audio-btn {
+  background: rgba(12, 9, 26, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 215, 0, 0.35);
+  color: #ffd700;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.audio-btn:hover {
+  border-color: #ffd700;
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.35);
+}
+
+.audio-btn.muted {
+  color: #888096;
+  border-color: rgba(255, 255, 255, 0.16);
+  opacity: 0.72;
+}
+
 /* HUD */
 #hud {
   position: fixed;

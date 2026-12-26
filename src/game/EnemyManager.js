@@ -5,10 +5,11 @@ import { SpatialGrid } from '../engine/SpatialGrid.js';
 let nextEnemyId = 1;
 
 export class EnemyManager {
-  constructor(scene, renderer, player, onKill, onBossAlert) {
+  constructor(scene, renderer, player, sound, onKill, onBossAlert) {
     this.scene = scene;
     this.renderer = renderer;
     this.player = player;
+    this.sound = sound;
     this.onKill = onKill;
     this.onBossAlert = onBossAlert;
 
@@ -178,11 +179,14 @@ export class EnemyManager {
       this.scene.remove(enemy.mesh);
       const color = enemy.isBoss ? 0xffd700 : enemy.kind === 'tank' ? 0xff6b00 : 0xff1e42;
       this.renderer.spawnParticles(enemy.x, enemy.y, color, enemy.isBoss ? 28 : 7, enemy.isBoss ? 340 : 200);
+      this.sound.playKill(enemy.isBoss);
       if (enemy.isBoss) {
         this.renderer.addShake(14, 0.35);
       }
       this._spawnXpGem(enemy.x, enemy.y, enemy.xpValue);
       this.onKill(enemy);
+    } else {
+      this.sound.playHit();
     }
   }
 
@@ -244,11 +248,13 @@ export class EnemyManager {
     if (!this.indrajitSpawned && elapsedSec >= 60) {
       this.indrajitSpawned = true;
       this.spawnEnemy('indrajit', elapsedSec);
+      this.sound.playBossSpawn();
       this.onBossAlert('อินทรชิต ปรากฏตัว!');
     }
     if (!this.thotsakanSpawned && elapsedSec >= 150) {
       this.thotsakanSpawned = true;
       this.spawnEnemy('thotsakan', elapsedSec);
+      this.sound.playBossSpawn();
       this.onBossAlert('ทศกัณฐ์ 10 เศียร ปรากฏตัว!');
     }
 
@@ -325,6 +331,7 @@ export class EnemyManager {
       const hitDist = e.radius + this.player.radius;
       if (dist < hitDist) {
         if (this.player.takeDamage(e.damage)) {
+          this.sound.playPlayerHit();
           this.renderer.addShake(9, 0.16);
           this.renderer.spawnParticles(px, py, 0xff1e42, 8, 180);
         }
@@ -367,6 +374,7 @@ export class EnemyManager {
       const dist = Math.hypot(p.x - px, p.y - py);
       if (dist < p.radius + this.player.radius) {
         if (this.player.takeDamage(p.damage)) {
+          this.sound.playPlayerHit();
           this.renderer.addShake(8, 0.14);
         }
         p.life = 0;
@@ -396,6 +404,7 @@ export class EnemyManager {
       if (dist < this.player.radius + 12) {
         this.scene.remove(g.mesh);
         this.xpGems.splice(i, 1);
+        this.sound.playXpPickup();
         if (this.player.gainXp(g.value)) {
           leveledUp = true;
         }

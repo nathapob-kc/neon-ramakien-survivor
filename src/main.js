@@ -1,4 +1,5 @@
 import { Renderer } from './engine/Renderer.js';
+import { SoundManager } from './engine/SoundManager.js';
 import { Player } from './game/Player.js';
 import { WeaponSystem } from './game/WeaponSystem.js';
 import { EnemyManager } from './game/EnemyManager.js';
@@ -7,6 +8,7 @@ import { HudManager } from './ui/HudManager.js';
 
 const container = document.getElementById('game-container');
 const renderer = new Renderer(container);
+const sound = new SoundManager();
 const hud = new HudManager();
 
 let state = 'menu';
@@ -18,6 +20,30 @@ let elapsedSec = 0;
 let kills = 0;
 let currentChoices = [];
 
+// Audio buttons UI sync
+const btnSfx = document.getElementById('btn-sfx');
+const btnBgm = document.getElementById('btn-bgm');
+
+function syncAudioButtons() {
+  btnSfx.textContent = sound.sfxMuted ? '🔇 SFX' : '🔊 SFX';
+  btnSfx.classList.toggle('muted', sound.sfxMuted);
+  btnBgm.textContent = sound.bgmMuted ? '🔇 BGM' : '🎵 BGM';
+  btnBgm.classList.toggle('muted', sound.bgmMuted);
+}
+syncAudioButtons();
+
+btnSfx.addEventListener('click', () => {
+  sound.toggleSfx();
+  syncAudioButtons();
+  if (!sound.sfxMuted) sound.playUiClick();
+});
+
+btnBgm.addEventListener('click', () => {
+  sound.toggleBgm();
+  syncAudioButtons();
+  sound.playUiClick();
+});
+
 const keys = new Set();
 let pointerActive = false;
 let pointerStart = { x: 0, y: 0 };
@@ -26,6 +52,12 @@ let pointerVec = { x: 0, y: 0 };
 window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   keys.add(k);
+
+  if (k === 'm') {
+    sound.toggleMuteAll();
+    syncAudioButtons();
+    return;
+  }
 
   if (state === 'levelup') {
     if (k === '1' && currentChoices[0]) applyUpgrade(currentChoices[0]);
@@ -61,6 +93,8 @@ window.addEventListener('pointerup', () => {
 
 document.querySelectorAll('.hero-card').forEach((card) => {
   card.addEventListener('click', () => {
+    sound.unlock();
+    sound.playUiClick();
     document.querySelectorAll('.hero-card').forEach((c) => c.classList.remove('selected'));
     card.classList.add('selected');
     selectedHeroId = card.dataset.hero;
@@ -71,13 +105,18 @@ document.getElementById('btn-start').addEventListener('click', startGame);
 document.getElementById('btn-restart').addEventListener('click', startGame);
 
 function startGame() {
+  sound.unlock();
+  sound.playUiClick();
+  sound.startBgm();
+  sound.setBgmDuck(false);
+
   if (player) player.destroy();
   if (weaponSystem) weaponSystem.destroy();
   if (enemyManager) enemyManager.destroy();
 
   const hero = HEROES[selectedHeroId];
   player = new Player(renderer.scene, hero);
-  weaponSystem = new WeaponSystem(renderer.scene, renderer, player);
+  weaponSystem = new WeaponSystem(renderer.scene, renderer, player, sound);
   weaponSystem.addOrUpgrade(hero.startWeapon);
 
   elapsedSec = 0;
@@ -86,6 +125,7 @@ function startGame() {
     renderer.scene,
     renderer,
     player,
+    sound,
     () => {
       kills += 1;
     },
@@ -143,16 +183,20 @@ function triggerLevelUp() {
   }
   currentChoices = choices;
   state = 'levelup';
+  sound.setBgmDuck(true);
+  sound.playLevelUp();
   hud.showLevelUp(choices, applyUpgrade);
 }
 
 function applyUpgrade(choice) {
+  sound.playUiClick();
   if (choice.type === 'weapon') {
     weaponSystem.addOrUpgrade(choice.id);
   } else {
     player.addPassive(choice.id);
   }
   hud.hideLevelUp();
+  sound.setBgmDuck(false);
   state = 'playing';
 }
 
@@ -187,6 +231,8 @@ function animate(now) {
 
     if (player.hp <= 0) {
       state = 'gameover';
+      sound.stopBgm();
+      sound.playGameOver();
       hud.showGameOver(elapsedSec, player.level, kills);
     } else if (leveledUp) {
       triggerLevelUp();

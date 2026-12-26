@@ -3,10 +3,11 @@ import { createNeonPolygon, createStarPoints } from '../engine/Renderer.js';
 import { WEAPONS } from './upgrades.js';
 
 export class WeaponSystem {
-  constructor(scene, renderer, player) {
+  constructor(scene, renderer, player, sound) {
     this.scene = scene;
     this.renderer = renderer;
     this.player = player;
+    this.sound = sound;
 
     this.owned = {};
     this.timers = {};
@@ -91,6 +92,8 @@ export class WeaponSystem {
       const targets = enemyManager.findNearest(px, py, count, 650);
       if (targets.length === 0) return;
 
+      this.sound.playBrahmastra();
+
       for (let i = 0; i < count; i++) {
         const target = targets[i % targets.length];
         const baseAngle = Math.atan2(target.y - py, target.x - px);
@@ -133,6 +136,8 @@ export class WeaponSystem {
       const dmg = 22 + (lv - 1) * 9;
       const targets = enemyManager.findNearest(px, py, count, 580);
       const fallbackAngle = this.player.angle;
+
+      this.sound.playTriphet();
 
       for (let i = 0; i < count; i++) {
         const angle =
@@ -191,6 +196,8 @@ export class WeaponSystem {
       mesh.scale.setScalar(16);
       this.scene.add(mesh);
 
+      this.sound.playAgni();
+
       this.rings.push({
         mesh,
         x: px,
@@ -207,6 +214,8 @@ export class WeaponSystem {
       const dmg = 26 + (lv - 1) * 12;
       const initialTargets = enemyManager.findNearest(px, py, strikes, 460);
       if (initialTargets.length === 0) return;
+
+      this.sound.playVajra();
 
       for (const first of initialTargets) {
         let prevX = px;
@@ -232,6 +241,8 @@ export class WeaponSystem {
       const blastRadius = 72 + (lv - 1) * 14;
       const dmg = 34 + (lv - 1) * 16;
       const targets = enemyManager.findNearest(px, py, 10, 480);
+
+      this.sound.playStarfall();
 
       for (let i = 0; i < count; i++) {
         let tx = px + (Math.random() - 0.5) * 420;
@@ -325,6 +336,7 @@ export class WeaponSystem {
         const rr = 16 + enemy.radius;
         if (dx * dx + dy * dy <= rr * rr) {
           blade.hitCooldowns.set(enemy.id, 0.35);
+          this.sound.playChakraHit();
           enemyManager.damageEnemy(enemy, dmg, dx * 2.5, dy * 2.5);
         }
       }
