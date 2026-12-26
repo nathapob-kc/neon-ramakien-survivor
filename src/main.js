@@ -1,10 +1,15 @@
 import { Renderer } from './engine/Renderer.js';
 import { SoundManager } from './engine/SoundManager.js';
+import { HANUMAN_SVG, RAMA_SVG } from './engine/CartoonSprites.js';
 import { Player } from './game/Player.js';
 import { WeaponSystem } from './game/WeaponSystem.js';
 import { EnemyManager } from './game/EnemyManager.js';
 import { HEROES, WEAPONS, PASSIVES } from './game/upgrades.js';
 import { HudManager } from './ui/HudManager.js';
+
+// Render cartoon portraits on character select screen
+document.getElementById('portrait-hanuman').innerHTML = HANUMAN_SVG;
+document.getElementById('portrait-rama').innerHTML = RAMA_SVG;
 
 const container = document.getElementById('game-container');
 const renderer = new Renderer(container);
@@ -12,7 +17,7 @@ const sound = new SoundManager();
 const hud = new HudManager();
 
 let state = 'menu';
-let selectedHeroId = 'rama';
+let selectedHeroId = 'hanuman';
 let player = null;
 let weaponSystem = null;
 let enemyManager = null;

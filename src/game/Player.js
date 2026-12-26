@@ -1,5 +1,4 @@
-import * as THREE from 'three';
-import { createNeonPolygon } from '../engine/Renderer.js';
+import { createCartoonSprite } from '../engine/CartoonSprites.js';
 
 export class Player {
   constructor(scene, heroConfig) {
@@ -7,8 +6,10 @@ export class Player {
     this.hero = heroConfig;
     this.x = 0;
     this.y = 0;
-    this.radius = 15;
-    this.angle = Math.PI / 2;
+    this.radius = 18;
+    this.angle = 0;
+    this.facing = 1; // 1 = right, -1 = left
+    this.walkPhase = 0;
 
     this.maxHp = heroConfig.maxHp;
     this.hp = heroConfig.maxHp;
@@ -22,68 +23,8 @@ export class Player {
     this.invulnTimer = 0;
     this.passives = {};
 
-    this.mesh = this._buildMesh(heroConfig);
+    this.mesh = createCartoonSprite(heroConfig.id, 68, 68, 3.5, true);
     this.scene.add(this.mesh);
-  }
-
-  _buildMesh(hero) {
-    const group = new THREE.Group();
-
-    if (hero.id === 'rama') {
-      const body = createNeonPolygon(
-        [
-          [20, 0],
-          [-14, 13],
-          [-8, 0],
-          [-14, -13],
-        ],
-        hero.primaryColor,
-        0x071a12,
-        2.1,
-        3
-      );
-      group.add(body);
-
-      const bowPts = [];
-      for (let i = -5; i <= 5; i++) {
-        const t = (i / 5) * (Math.PI * 0.42);
-        bowPts.push(new THREE.Vector3(Math.cos(t) * 22 + 2, Math.sin(t) * 22, 3.4));
-      }
-      const bowGeo = new THREE.BufferGeometry().setFromPoints(bowPts);
-      const bowMat = new THREE.LineBasicMaterial({
-        color: new THREE.Color(hero.accentColor).multiplyScalar(2.4),
-        toneMapped: false,
-      });
-      group.add(new THREE.Line(bowGeo, bowMat));
-    } else {
-      const body = createNeonPolygon(
-        [
-          [22, 0],
-          [0, 14],
-          [-16, 0],
-          [0, -14],
-        ],
-        hero.primaryColor,
-        0x0a1824,
-        2.2,
-        3
-      );
-      group.add(body);
-
-      const tailPts = [
-        new THREE.Vector3(-16, 0, 3.3),
-        new THREE.Vector3(-26, 6, 3.3),
-        new THREE.Vector3(-34, -4, 3.3),
-      ];
-      const tailGeo = new THREE.BufferGeometry().setFromPoints(tailPts);
-      const tailMat = new THREE.LineBasicMaterial({
-        color: new THREE.Color(hero.accentColor).multiplyScalar(2.4),
-        toneMapped: false,
-      });
-      group.add(new THREE.Line(tailGeo, tailMat));
-    }
-
-    return group;
   }
 
   get moveSpeed() {
@@ -128,29 +69,49 @@ export class Player {
   }
 
   update(dt, inputX, inputY) {
-    if (inputX !== 0 || inputY !== 0) {
+    const moving = inputX !== 0 || inputY !== 0;
+    if (moving) {
       const len = Math.hypot(inputX, inputY);
       const nx = inputX / len;
       const ny = inputY / len;
       this.x += nx * this.moveSpeed * dt;
       this.y += ny * this.moveSpeed * dt;
+      this.angle = Math.atan2(ny, nx);
 
-      const targetAngle = Math.atan2(ny, nx);
-      let diff = targetAngle - this.angle;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      this.angle += diff * Math.min(1, dt * 14);
+      if (Math.abs(nx) > 0.08) {
+        this.facing = nx > 0 ? 1 : -1;
+      }
+      this.walkPhase += dt * 15;
+    } else {
+      this.walkPhase += dt * 4;
+    }
+
+    const sprite = this.mesh.userData.sprite;
+    if (moving) {
+      // Cartoon bounce & waddle tilt
+      const hop = Math.abs(Math.sin(this.walkPhase)) * 7;
+      const squash = 1 + Math.sin(this.walkPhase * 2) * 0.07;
+      sprite.position.y = hop;
+      sprite.scale.set(this.facing * (2 - squash), squash, 1);
+      sprite.rotation.z = Math.sin(this.walkPhase) * 0.09;
+    } else {
+      // Gentle idle breathing
+      const breath = 1 + Math.sin(this.walkPhase) * 0.03;
+      sprite.position.y = 0;
+      sprite.scale.set(this.facing, breath, 1);
+      sprite.rotation.z = 0;
     }
 
     if (this.invulnTimer > 0) {
       this.invulnTimer -= dt;
       this.mesh.visible = Math.floor(this.invulnTimer * 24) % 2 === 0;
+      this.mesh.userData.mat.color.setHex(0xff8080);
     } else {
       this.mesh.visible = true;
+      this.mesh.userData.mat.color.setHex(0xffffff);
     }
 
-    this.mesh.position.set(this.x, this.y, 0);
-    this.mesh.rotation.z = this.angle;
+    this.mesh.position.set(this.x, this.y, 3.5);
   }
 
   destroy() {

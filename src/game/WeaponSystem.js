@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createNeonPolygon, createStarPoints } from '../engine/Renderer.js';
+import { createCartoonSprite } from '../engine/CartoonSprites.js';
 import { WEAPONS } from './upgrades.js';
 
 export class WeaponSystem {
@@ -37,10 +37,9 @@ export class WeaponSystem {
 
     const lv = this.owned.chakra || 0;
     const count = lv === 1 ? 1 : lv <= 3 ? 2 : lv === 4 ? 3 : 4;
-    const starPts = createStarPoints(8, 15, 7);
 
     for (let i = 0; i < count; i++) {
-      const mesh = createNeonPolygon(starPts, 0xffd700, 0x221600, 2.3, 4);
+      const mesh = createCartoonSprite('chakra', 40, 40, 4.5, false);
       this.scene.add(mesh);
       this.orbitBlades.push({ mesh, hitCooldowns: new Map() });
     }
@@ -101,19 +100,8 @@ export class WeaponSystem {
         const angle = baseAngle + spread;
         const speed = 640 + lv * 35;
 
-        const mesh = createNeonPolygon(
-          [
-            [16, 0],
-            [-10, 4.5],
-            [-6, 0],
-            [-10, -4.5],
-          ],
-          0xffd700,
-          0x261a00,
-          2.4,
-          4
-        );
-        mesh.position.set(px, py, 4);
+        const mesh = createCartoonSprite('brahmastra', 44, 22, 4.5, false);
+        mesh.position.set(px, py, 4.5);
         mesh.rotation.z = angle;
         this.scene.add(mesh);
 
@@ -124,7 +112,7 @@ export class WeaponSystem {
           y: py,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          radius: 10,
+          radius: 12,
           damage: dmg,
           pierce,
           hitIds: new Set(),
@@ -146,22 +134,8 @@ export class WeaponSystem {
               (i - (count - 1) / 2) * 0.25
             : fallbackAngle + (i * Math.PI * 2) / count;
 
-        const mesh = createNeonPolygon(
-          [
-            [16, 0],
-            [4, 11],
-            [0, 3],
-            [-14, 3],
-            [-14, -3],
-            [0, -3],
-            [4, -11],
-          ],
-          0x00f3ff,
-          0x002233,
-          2.4,
-          4
-        );
-        mesh.position.set(px, py, 4);
+        const mesh = createCartoonSprite('triphet', 42, 42, 4.5, false);
+        mesh.position.set(px, py, 4.5);
         this.scene.add(mesh);
 
         const speed = 520 + lv * 25;
@@ -174,7 +148,7 @@ export class WeaponSystem {
           vy: Math.sin(angle) * speed,
           ax: -Math.cos(angle) * (speed * 1.45),
           ay: -Math.sin(angle) * (speed * 1.45),
-          radius: 15,
+          radius: 17,
           damage: dmg,
           pierce: 999,
           hitIds: new Set(),
@@ -184,22 +158,30 @@ export class WeaponSystem {
     } else if (id === 'agni') {
       const maxRadius = 115 + (lv - 1) * 28;
       const dmg = 16 + (lv - 1) * 9;
-      const geo = new THREE.RingGeometry(0.88, 1.0, 36);
-      const mat = new THREE.MeshBasicMaterial({
-        color: new THREE.Color(0xff6b00).multiplyScalar(2.2),
+      const group = new THREE.Group();
+      const outerGeo = new THREE.RingGeometry(0.84, 1.0, 36);
+      const outerMat = new THREE.MeshBasicMaterial({
+        color: 0xff6b00,
         transparent: true,
-        opacity: 0.9,
-        toneMapped: false,
+        opacity: 0.92,
       });
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(px, py, 2.5);
-      mesh.scale.setScalar(16);
-      this.scene.add(mesh);
+      const innerGeo = new THREE.RingGeometry(0.89, 0.96, 36);
+      const innerMat = new THREE.MeshBasicMaterial({
+        color: 0xffe066,
+        transparent: true,
+        opacity: 0.95,
+      });
+      group.add(new THREE.Mesh(outerGeo, outerMat), new THREE.Mesh(innerGeo, innerMat));
+      group.position.set(px, py, 2.5);
+      group.scale.setScalar(16);
+      this.scene.add(group);
 
       this.sound.playAgni();
 
       this.rings.push({
-        mesh,
+        mesh: group,
+        mats: [outerMat, innerMat],
+        geos: [outerGeo, innerGeo],
         x: px,
         y: py,
         radius: 16,
@@ -253,18 +235,12 @@ export class WeaponSystem {
           ty = pick.y + (Math.random() - 0.5) * 40;
         }
 
-        const starMesh = createNeonPolygon(
-          createStarPoints(4, blastRadius * 0.7, blastRadius * 0.25),
-          0xe0aaff,
-          0x210a33,
-          2.4,
-          3.5
-        );
-        starMesh.position.set(tx, ty, 3.5);
+        const starMesh = createCartoonSprite('starfall', blastRadius * 1.45, blastRadius * 1.45, 5, false);
+        starMesh.position.set(tx, ty, 5);
         this.scene.add(starMesh);
 
         this.effects.push({ mesh: starMesh, life: 0.35, maxLife: 0.35, spin: 5 });
-        this.renderer.spawnParticles(tx, ty, 0xe0aaff, 10, 240);
+        this.renderer.spawnParticles(tx, ty, 0xffe066, 9, 230);
         this.renderer.addShake(4, 0.08);
 
         const nearby = enemyManager.grid.queryRadius(tx, ty, blastRadius + 24);
@@ -289,16 +265,15 @@ export class WeaponSystem {
         new THREE.Vector3(
           x1 + (x2 - x1) * t + (Math.random() - 0.5) * jitter,
           y1 + (y2 - y1) * t + (Math.random() - 0.5) * jitter,
-          5
+          5.5
         )
       );
     }
     const geo = new THREE.BufferGeometry().setFromPoints(pts);
     const mat = new THREE.LineBasicMaterial({
-      color: new THREE.Color(0x66e0ff).multiplyScalar(2.6),
+      color: 0xffe066,
       transparent: true,
       opacity: 1,
-      toneMapped: false,
     });
     const line = new THREE.Line(geo, mat);
     this.scene.add(line);
@@ -309,7 +284,7 @@ export class WeaponSystem {
     const lv = this.owned.chakra || 0;
     if (lv === 0 || this.orbitBlades.length === 0) return;
 
-    const orbitRadius = 88 + (lv - 1) * 16;
+    const orbitRadius = 92 + (lv - 1) * 16;
     const speed = 3.2 + (lv - 1) * 0.55;
     const dmg = 16 + (lv - 1) * 7;
     this.orbitAngle += speed * dt;
@@ -320,7 +295,7 @@ export class WeaponSystem {
       const a = this.orbitAngle + (i * Math.PI * 2) / count;
       const bx = this.player.x + Math.cos(a) * orbitRadius;
       const by = this.player.y + Math.sin(a) * orbitRadius;
-      blade.mesh.position.set(bx, by, 4);
+      blade.mesh.position.set(bx, by, 4.5);
       blade.mesh.rotation.z -= dt * 10;
 
       for (const [eid, cd] of blade.hitCooldowns.entries()) {
@@ -333,7 +308,7 @@ export class WeaponSystem {
         if (enemy.dead || blade.hitCooldowns.has(enemy.id)) continue;
         const dx = enemy.x - bx;
         const dy = enemy.y - by;
-        const rr = 16 + enemy.radius;
+        const rr = 18 + enemy.radius;
         if (dx * dx + dy * dy <= rr * rr) {
           blade.hitCooldowns.set(enemy.id, 0.35);
           this.sound.playChakraHit();
@@ -356,7 +331,7 @@ export class WeaponSystem {
 
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      p.mesh.position.set(p.x, p.y, 4);
+      p.mesh.position.set(p.x, p.y, 4.5);
 
       const nearby = enemyManager.grid.queryRadius(p.x, p.y, p.radius + 36);
       for (const enemy of nearby) {
@@ -392,7 +367,8 @@ export class WeaponSystem {
       r.mesh.scale.setScalar(r.radius);
 
       const progress = r.radius / r.maxRadius;
-      r.mesh.material.opacity = Math.max(0, 1 - progress);
+      const alpha = Math.max(0, 1 - progress);
+      for (const m of r.mats) m.opacity = alpha;
 
       const nearby = enemyManager.grid.queryRadius(r.x, r.y, r.radius + 32);
       for (const enemy of nearby) {
@@ -410,8 +386,8 @@ export class WeaponSystem {
 
       if (r.radius >= r.maxRadius) {
         this.scene.remove(r.mesh);
-        r.mesh.geometry.dispose();
-        r.mesh.material.dispose();
+        for (const g of r.geos) g.dispose();
+        for (const m of r.mats) m.dispose();
         this.rings.splice(i, 1);
       }
     }
@@ -431,7 +407,10 @@ export class WeaponSystem {
       if (e.isLine) {
         e.mesh.material.opacity = ratio;
       } else {
-        e.mesh.scale.setScalar(0.5 + (1 - ratio) * 0.7);
+        e.mesh.scale.setScalar(0.55 + (1 - ratio) * 0.7);
+        if (e.mesh.userData && e.mesh.userData.mat) {
+          e.mesh.userData.mat.opacity = ratio;
+        }
       }
     }
   }

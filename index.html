@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>NEON RAMAKIEN SURVIVOR — ศรนีออน</title>
+    <title>RAMAKIEN SURVIVOR — ศึกหนุมานการ์ตูน</title>
     <link rel="stylesheet" href="./src/style.css" />
     <script type="importmap">
       {
@@ -39,7 +39,7 @@
           <span id="boss-banner-text">ทศกัณฐ์ ปรากฏตัว!</span>
         </div>
         <div class="stat-pill">
-          <span class="label">สังหารยักษ์</span>
+          <span class="label">ปราบยักษ์</span>
           <span id="kills-val">0</span>
         </div>
       </div>
@@ -47,7 +47,7 @@
       <div class="bottom-bar">
         <div class="hp-panel">
           <div class="hp-header">
-            <span id="hero-name-hud">พระราม</span>
+            <span id="hero-name-hud">หนุมาน</span>
             <span id="hp-text">100 / 100</span>
           </div>
           <div class="hp-bar-bg">
@@ -65,23 +65,23 @@
     <!-- Start / Character Select Overlay -->
     <div id="start-screen" class="modal-backdrop">
       <div class="modal-card start-card">
-        <div class="thai-ornament">◈ ลายรดน้ำไซเบอร์ ◈</div>
-        <h1 class="game-title">NEON RAMAKIEN</h1>
-        <p class="game-subtitle">SURVIVOR — ศึกศรนีออนกรุงลงกา</p>
+        <div class="thai-ornament">★ การ์ตูนรามเกียรติ์ 2D ★</div>
+        <h1 class="game-title">RAMAKIEN SURVIVOR</h1>
+        <p class="game-subtitle">ศึกปราบกองทัพยักษ์กรุงลงกา</p>
 
         <div class="hero-grid">
-          <button class="hero-card selected" data-hero="rama">
-            <div class="hero-icon rama-icon">▲</div>
-            <h3>พระราม</h3>
-            <p class="hero-weapon">อาวุธเริ่ม: ศรพรหมาสตร์</p>
-            <p class="hero-desc">สมดุล ยิงศรทองล็อกเป้าแม่นยำ เลือดเยอะ</p>
-          </button>
-
-          <button class="hero-card" data-hero="hanuman">
-            <div class="hero-icon hanuman-icon">◆</div>
+          <button class="hero-card selected" data-hero="hanuman">
+            <div class="hero-portrait" id="portrait-hanuman"></div>
             <h3>หนุมาน</h3>
             <p class="hero-weapon">อาวุธเริ่ม: ตรีเพชร</p>
             <p class="hero-desc">เคลื่อนที่เร็ว ขว้างตรีเพชรทะลุฝูง ดูดมณีไกล</p>
+          </button>
+
+          <button class="hero-card" data-hero="rama">
+            <div class="hero-portrait" id="portrait-rama"></div>
+            <h3>พระราม</h3>
+            <p class="hero-weapon">อาวุธเริ่ม: ศรพรหมาสตร์</p>
+            <p class="hero-desc">สมดุล ยิงศรทองล็อกเป้าแม่นยำ เลือดเยอะ</p>
           </button>
         </div>
 
@@ -93,8 +93,8 @@
     <!-- Level Up Modal -->
     <div id="levelup-screen" class="modal-backdrop hidden">
       <div class="modal-card levelup-card">
-        <div class="thai-ornament">✦ บรรลุฌานขั้นใหม่ ✦</div>
-        <h2>LEVEL UP! เลือกศรเทพหรือของวิเศษ</h2>
+        <div class="thai-ornament">★ เลเวลอัป! ★</div>
+        <h2>เลือกอาวุธเทพ หรือ ของวิเศษ</h2>
         <div id="upgrade-cards" class="upgrade-grid"></div>
       </div>
     </div>
@@ -102,7 +102,7 @@
     <!-- Game Over Modal -->
     <div id="gameover-screen" class="modal-backdrop hidden">
       <div class="modal-card gameover-card">
-        <div class="thai-ornament">✦ จบศึก ✦</div>
+        <div class="thai-ornament">★ จบศึก ★</div>
         <h2 id="gameover-title">สิ้นพลังในสมรภูมิ</h2>
         <div class="summary-grid">
           <div class="summary-box">
@@ -114,7 +114,7 @@
             <strong id="final-level">1</strong>
           </div>
           <div class="summary-box">
-            <span>ยักษ์ที่สังหาร</span>
+            <span>ยักษ์ที่ปราบได้</span>
             <strong id="final-kills">0</strong>
           </div>
         </div>
