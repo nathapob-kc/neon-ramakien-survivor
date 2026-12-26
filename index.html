@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>NEON RAMAKIEN SURVIVOR — ศรนีออน</title>
+    <link rel="stylesheet" href="./src/style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="game-container"></div>
+
+    <!-- HUD Overlay -->
+    <div id="hud" class="hidden">
+      <div class="xp-bar-wrap">
+        <div id="xp-bar-fill"></div>
+        <span id="level-badge">LV. 1</span>
+      </div>
+
+      <div class="top-stats">
+        <div class="stat-pill">
+          <span class="label">เวลา</span>
+          <span id="timer-val">00:00</span>
+        </div>
+        <div class="stat-pill boss-alert hidden" id="boss-banner">
+          <span id="boss-banner-text">ทศกัณฐ์ ปรากฏตัว!</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">สังหารยักษ์</span>
+          <span id="kills-val">0</span>
+        </div>
+      </div>
+
+      <div class="bottom-bar">
+        <div class="hp-panel">
+          <div class="hp-header">
+            <span id="hero-name-hud">พระราม</span>
+            <span id="hp-text">100 / 100</span>
+          </div>
+          <div class="hp-bar-bg">
+            <div id="hp-bar-fill"></div>
+          </div>
+        </div>
+
+        <div class="inventory-row">
+          <div class="slot-group" id="weapon-slots"></div>
+          <div class="slot-group" id="passive-slots"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Start / Character Select Overlay -->
+    <div id="start-screen" class="modal-backdrop">
+      <div class="modal-card start-card">
+        <div class="thai-ornament">◈ ลายรดน้ำไซเบอร์ ◈</div>
+        <h1 class="game-title">NEON RAMAKIEN</h1>
+        <p class="game-subtitle">SURVIVOR — ศึกศรนีออนกรุงลงกา</p>
+
+        <div class="hero-grid">
+          <button class="hero-card selected" data-hero="rama">
+            <div class="hero-icon rama-icon">▲</div>
+            <h3>พระราม</h3>
+            <p class="hero-weapon">อาวุธเริ่ม: ศรพรหมาสตร์</p>
+            <p class="hero-desc">สมดุล ยิงศรทองล็อกเป้าแม่นยำ เลือดเยอะ</p>
+          </button>
+
+          <button class="hero-card" data-hero="hanuman">
+            <div class="hero-icon hanuman-icon">◆</div>
+            <h3>หนุมาน</h3>
+            <p class="hero-weapon">อาวุธเริ่ม: ตรีเพชร</p>
+            <p class="hero-desc">เคลื่อนที่เร็ว ขว้างตรีเพชรทะลุฝูง ดูดมณีไกล</p>
+          </button>
+        </div>
+
+        <button id="btn-start" class="btn-primary">เริ่มศึก (PLAY)</button>
+        <p class="controls-hint">บังคับ: <b>WASD / ลูกศร</b> หรือคลิกค้างลากทิศทาง • กด <b>1 / 2 / 3</b> เลือกการ์ดอัปเกรด</p>
+      </div>
+    </div>
+
+    <!-- Level Up Modal -->
+    <div id="levelup-screen" class="modal-backdrop hidden">
+      <div class="modal-card levelup-card">
+        <div class="thai-ornament">✦ บรรลุฌานขั้นใหม่ ✦</div>
+        <h2>LEVEL UP! เลือกศรเทพหรือของวิเศษ</h2>
+        <div id="upgrade-cards" class="upgrade-grid"></div>
+      </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="gameover-screen" class="modal-backdrop hidden">
+      <div class="modal-card gameover-card">
+        <div class="thai-ornament">✦ จบศึก ✦</div>
+        <h2 id="gameover-title">สิ้นพลังในสมรภูมิ</h2>
+        <div class="summary-grid">
+          <div class="summary-box">
+            <span>เวลาที่อยู่รอด</span>
+            <strong id="final-time">00:00</strong>
+          </div>
+          <div class="summary-box">
+            <span>เลเวลสูงสุด</span>
+            <strong id="final-level">1</strong>
+          </div>
+          <div class="summary-box">
+            <span>ยักษ์ที่สังหาร</span>
+            <strong id="final-kills">0</strong>
+          </div>
+        </div>
+        <button id="btn-restart" class="btn-primary">เริ่มศึกใหม่</button>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
